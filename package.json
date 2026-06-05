@@ -1,0 +1,9 @@
+{
+  "name": "movie-room-poster-marquee",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static movie-room poster marquee for vertically mounted displays.",
+  "scripts": {
+    "test": "node scripts/validate-static.js"
+  }
+}

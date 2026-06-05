@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movie Room Poster Marquee</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="title" id="titleBar">Michael's Movie Room</div>
+      <div class="pill" id="modePill">Now Playing</div>
+    </div>
+    <div class="bulbs" id="bulbs"></div>
+  </div>
+
+  <div class="stage">
+    <div class="bg" id="bg"></div>
+    <div class="overlay"></div>
+    <div class="poster-wrap">
+      <div class="poster-card">
+        <img id="posterImage" alt="poster">
+        <div class="meta">
+          <div class="meta-top"><span id="statusText">Now Showing</span><span>|</span><span id="releaseText">--</span><span>|</span><span id="extraText">--</span></div>
+          <div class="movie-title" id="movieTitle">Loading posters...</div>
+          <div class="movie-copy" id="movieCopy">Use demo posters, TMDb, or add your own custom posters.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="tl"><button class="btn" id="openSettings">Settings</button></div>
+      <div class="tr"><div class="chip" id="countdown">Next poster in --s</div></div>
+      <div class="bl"><div class="chip debug" id="debugBox">Mode: --</div></div>
+      <div class="br">
+        <button class="btn" id="prevBtn">Prev</button>
+        <button class="btn" id="favBtn">Star</button>
+        <button class="btn" id="trailerBtn">Trailer</button>
+        <button class="btn" id="nextBtn">Next</button>
+        <button class="btn" id="fullBtn">Full</button>
+      </div>
+    </div>
+
+    <div class="trailer-modal" id="trailerModal" aria-hidden="true">
+      <div class="trailer-bar">
+        <div class="trailer-title" id="trailerTitle">Trailer</div>
+        <button class="btn" id="closeTrailer">Close</button>
+      </div>
+      <iframe class="trailer-frame" id="trailerFrame" title="Movie trailer" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+    </div>
+
+    <aside class="settings" id="settingsPanel">
+      <header>
+        <div>
+          <h2 style="margin:0 0 6px;">Movie Poster Settings</h2>
+          <div class="hint">Smaller complete build so the whole script loads in canvas.</div>
+        </div>
+        <button class="btn" id="closeSettings">Close</button>
+      </header>
+
+      <div class="settings-body">
+        <section class="panel">
+          <h3>Source</h3>
+          <div class="field"><label for="sourceMode">Poster source</label><select id="sourceMode"><option value="demo">Demo Only</option><option value="tmdb">TMDb Only</option><option value="custom">Custom Library Only</option><option value="mixed">Mixed Sources</option></select></div>
+          <div class="field"><label for="apiKey">TMDb API Key</label><input id="apiKey" type="text" placeholder="Paste TMDb v3 API key"></div>
+          <div class="hint">TMDb runs directly in this browser. If it fails or no key is saved, the app falls back to demo posters.</div>
+        </section>
+
+        <section class="panel">
+          <h3>Display</h3>
+          <div class="field"><label for="marqueeTitle">Marquee title</label><input id="marqueeTitle" type="text" placeholder="Michael's Movie Room"></div>
+          <div class="row">
+            <div class="field"><label for="bannerMode">Banner mode</label><select id="bannerMode"><option value="now_playing">Now Playing</option><option value="upcoming">Coming Soon</option><option value="top_rated">Top Rated</option><option value="popular">Popular Picks</option><option value="top_grossing">Top Grossing</option><option value="favorites">Favorites Only</option></select></div>
+            <div class="field"><label for="rotationSeconds">Timer</label><input id="rotationSeconds" type="number" min="5" max="120" step="1"></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="minRating">Minimum rating</label><input id="minRating" type="number" min="0" max="10" step="0.1"></div>
+            <div class="field"><label for="listSize">List size</label><input id="listSize" type="number" min="10" max="5000" step="10"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>Top Grossing Range</h3>
+          <div class="field"><label for="timePreset">Time preset</label><select id="timePreset"><option value="all_time">All Time</option><option value="1980s">1980s</option><option value="1990s">1990s</option><option value="2000s">2000s</option><option value="2010s">2010s</option><option value="2020s">2020s</option><option value="1980_2009">1980s to 2000s</option><option value="1980_current">1980 to Current</option><option value="custom">Custom Range</option></select></div>
+          <div class="row"><div class="field"><label for="rangeFrom">From year</label><input id="rangeFrom" type="number" min="1900" max="2100" step="1"></div><div class="field"><label for="rangeTo">To year</label><input id="rangeTo" type="number" min="1900" max="2100" step="1"></div></div>
+          <div class="field"><label for="sortMode">Order</label><select id="sortMode"><option value="desc">Descending</option><option value="asc">Ascending</option><option value="random">Random</option></select></div>
+          <div class="hint" id="rangePreview">Active range: --</div>
+          <div class="hint">This range is used only when Banner mode is set to Top Grossing. With TMDb sources, this uses a poster-rich date-range query so you keep real posters on screen.</div>
+        </section>
+
+        <section class="panel"><h3>Genres</h3><div class="genres" id="genreList"></div></section>
+
+        <section class="panel">
+          <h3>Add To Custom Library</h3>
+          <div class="field"><label for="customTitle">Title</label><input id="customTitle" type="text" placeholder="Movie title"></div>
+          <div class="row"><div class="field"><label for="customYear">Year</label><input id="customYear" type="number" min="1900" max="2100" step="1"></div><div class="field"><label for="customRevenue">Revenue</label><input id="customRevenue" type="number" min="0" step="1"></div></div>
+          <div class="field"><label for="customGenres">Genres (comma separated)</label><input id="customGenres" type="text" placeholder="Action, Sci-Fi"></div>
+          <div class="field"><label for="customOverview">Overview</label><textarea id="customOverview" placeholder="Short description"></textarea></div>
+          <div class="field"><label for="customUrl">Poster URL</label><input id="customUrl" type="url" placeholder="https://..."></div>
+          <div class="field"><label for="customFiles">Upload image files</label><input id="customFiles" type="file" accept="image/*" multiple></div>
+          <div class="row"><button class="btn" id="addUrlBtn">Add URL Poster</button><button class="btn" id="addFileBtn">Add Uploaded Posters</button></div>
+        </section>
+
+        <section class="panel"><h3>Custom Library</h3><div class="list" id="libraryList"></div></section>
+        <section class="panel"><h3>Favorites</h3><div class="list" id="favoritesList"></div></section>
+      </div>
+
+      <div class="footer">
+        <button class="btn primary" id="saveBtn">Save and Refresh</button>
+        <button class="btn" id="reloadBtn">Reload</button>
+        <button class="btn" id="clearGenresBtn">Clear Genres</button>
+        <button class="btn" id="clearLibraryBtn">Clear Library</button>
+        <button class="btn danger" id="clearFavsBtn">Clear Favorites</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="ticker"><div class="ticker-track" id="ticker"></div></div>
+</div>
+
+<script src="config.js"></script>
+<script src="providers/demoProvider.js"></script>
+<script src="providers/tmdbProvider.js"></script>
+<script src="providers/customProvider.js"></script>
+<script src="providers/favoritesProvider.js"></script>
+<script src="providers/index.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
